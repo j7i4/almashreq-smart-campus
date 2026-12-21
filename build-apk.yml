@@ -1,0 +1,45 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "Backend URL (API_BASE_URL)"
+        required: true
+        default: "https://api.almashreq.edu.iq"
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter --version
+      - run: flutter pub get
+
+      - name: Build release APK
+        run: |
+          flutter build apk --release \
+            --dart-define=API_BASE_URL=${{ github.event.inputs.api_base_url || 'https://api.almashreq.edu.iq' }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: almashreq-app-release
+          path: app/build/app/outputs/flutter-apk/app-release.apk
