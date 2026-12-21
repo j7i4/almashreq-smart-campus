@@ -6,7 +6,7 @@ on:
       api_base_url:
         description: "Backend URL (API_BASE_URL)"
         required: true
-        default: "https://api.almashreq.edu.iq"
+        default: "https://almashreq-smart-campus-production.up.railway.app"
   push:
     branches: [main]
     paths:
@@ -37,7 +37,7 @@ jobs:
       - name: Build release APK
         run: |
           flutter build apk --release \
-            --dart-define=API_BASE_URL=${{ github.event.inputs.api_base_url || 'https://api.almashreq.edu.iq' }}
+            --dart-define=API_BASE_URL=${{ github.event.inputs.api_base_url || 'https://almashreq-smart-campus-production.up.railway.app' }}
 
       - uses: actions/upload-artifact@v4
         with:

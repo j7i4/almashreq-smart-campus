@@ -7,18 +7,18 @@ FastAPI في `../backend`. مرحلة الأساسيات: حسابات وصلا�
 
 ## التشغيل
 
-1. شغّل الباكاند أولاً (انظر `../backend/README.md`):
-   ```bash
-   cd ../backend && ./scripts/run_local.sh
-   ```
-2. شغّل التطبيق:
-   ```bash
-   cd app
-   flutter pub get
-   flutter run
-   ```
-   العنوان الافتراضي للـ API هو `http://10.0.2.2:8000` (محاكي أندرويد يصل به
-   إلى جهاز التطوير).
+التطبيق مضبوط افتراضياً على باك إند التجربة المنشور على Railway:
+`https://almashreq-smart-campus-production.up.railway.app`
+(بيانات تجريبية، وقد ينام عند الخمول ويستيقظ عند أول طلب).
+
+```bash
+cd app
+flutter pub get
+flutter run
+```
+
+لتشغيل باك إند محلي بدلاً من ذلك، شغّله أولاً (انظر `../backend/README.md`)
+ثم مرّر عنوانه كما في القسم التالي.
 
 ## ضبط عنوان السيرفر
 

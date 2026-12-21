@@ -1,12 +1,13 @@
 /// إعدادات التطبيق.
 ///
-/// عنوان الـ API يُضبط وقت البناء/التشغيل:
+/// عنوان الـ API يُضبط وقت البناء/التشغيل عند الحاجة:
 /// `flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000`
-/// القيمة الافتراضية تناسب محاكي أندرويد (10.0.2.2 = جهاز التطوير).
+/// القيمة الافتراضية هي باك إند التجربة المنشور على Railway، حتى يتصل
+/// التطبيق به مباشرة بعد استنساخ المستودع دون أي ضبط إضافي.
 class AppConfig {
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000',
+    defaultValue: 'https://almashreq-smart-campus-production.up.railway.app',
   );
 
   static String get normalizedBaseUrl => apiBaseUrl.endsWith('/')

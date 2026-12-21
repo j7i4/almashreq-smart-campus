@@ -9,3 +9,14 @@
 - `backend/` — باكاند FastAPI + PostgreSQL
 - `DEPLOYMENT.md` — دليل النشر خطوة بخطوة
 - `render.yaml` — نشر تجريبي مجاني على Render (للتجربة فقط)
+
+## باك إند التجربة المنشور
+
+الباك إند منشور من هذا المستودع على Railway (تجربة مجانية، بيانات وهمية):
+
+- الرابط: https://almashreq-smart-campus-production.up.railway.app
+- فحص الصحة: https://almashreq-smart-campus-production.up.railway.app/health
+- وثائق الـ API: https://almashreq-smart-campus-production.up.railway.app/docs
+
+التطبيق في `app/` مضبوط على هذا الرابط افتراضياً، فيكفي استنساخ
+المستودع وتشغيل `flutter run` داخل `app/` ليتصل به مباشرة.
