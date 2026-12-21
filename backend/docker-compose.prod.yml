@@ -1,0 +1,106 @@
+# إنتاج حقيقي: PostgreSQL + API + Caddy (HTTPS تلقائي عند توفر دومين)
+#
+# التشغيل على السيرفر (انظر ../DEPLOYMENT.md):
+#   cp .env.production.example .env.production   # ثم املأ القيم الحقيقية
+#   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+#
+# لا توجد أي قيمة افتراضية خطرة: المتغيرات الإلزامية تفشل بصوت عالٍ
+# إن غابت. قاعدة البيانات والـ API غير مكشوفة للإنترنت — Caddy فقط
+# يستقبل 80/443 ويمرر داخلياً إلى api:8000.
+name: almashreq
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: almashreq
+      POSTGRES_USER: almashreq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in .env.production}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U almashreq -d almashreq"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # كلمة مرور القاعدة يجب أن تكون آمنة للروابط (hex مثلاً) — انظر المثال
+      DATABASE_URL: postgresql+psycopg://almashreq:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in .env.production}@db:5432/almashreq
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required in .env.production}
+      ENVIRONMENT: production
+      # أصول صريحة فقط، لا * — مثال https://api.almashreq.edu.iq
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS is required in .env.production}
+      # بيانات seed التجريبية ممنوعة في الإنتاج نهائياً
+      SEED_DEMO_DATA: "false"
+      AI_PROVIDER: ${AI_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_EMBED_MODEL: ${GEMINI_EMBED_MODEL:-text-embedding-004}
+      GEMINI_CHAT_MODEL: ${GEMINI_CHAT_MODEL:-gemini-2.5-flash}
+      DOCUMENT_STORAGE_DIR: /app/data/documents
+      MAX_DOCUMENT_MB: ${MAX_DOCUMENT_MB:-15}
+    volumes:
+      - documents:/app/data/documents
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      # دومين حقيقي => HTTPS تلقائي من Let's Encrypt.
+      # للتجربة المحلية فقط: API_DOMAIN=:80 (HTTP صريح، لا تستخدمه للإنتاج)
+      API_DOMAIN: ${API_DOMAIN:?API_DOMAIN is required in .env.production}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@almashreq.edu.iq}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:2019/config/ >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  pgdata:
+  documents:
+  caddy_data:
+  caddy_config:

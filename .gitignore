@@ -1,0 +1,10 @@
+.env
+*.db
+__pycache__/
+.venv/
+.pytest_cache/
+build/
+.dart_tool/
+android/local.properties
+backend/data/documents/*
+!backend/data/documents/.gitkeep

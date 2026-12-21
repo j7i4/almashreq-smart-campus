@@ -1,0 +1,40 @@
+# تشغيل محلي/تجريبي: PostgreSQL + API
+# للإنتاج الحقيقي: غيّر كلمات المرور وJWT_SECRET وCORS_ORIGINS وENVIRONMENT=production
+# وأوقف SEED_DEMO_DATA، وضع الخدمة خلف HTTPS (reverse proxy).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: almashreq
+      POSTGRES_USER: almashreq
+      POSTGRES_PASSWORD: almashreq_dev_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U almashreq -d almashreq"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://almashreq:almashreq_dev_password@db:5432/almashreq
+      JWT_SECRET: dev-only-compose-secret-change-me-123456
+      ENVIRONMENT: development
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      SEED_DEMO_DATA: "true"
+      AI_PROVIDER: ${AI_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DOCUMENT_STORAGE_DIR: /app/data/documents
+    volumes:
+      - documents:/app/data/documents
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:
+  documents:

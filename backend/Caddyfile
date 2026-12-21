@@ -1,0 +1,25 @@
+# Caddy — الواجهة الوحيدة للإنترنت.
+# API_DOMAIN دومين حقيقي (مثال api.almashreq.edu.iq) => شهادة HTTPS
+# تلقائية من Let's Encrypt وتجديد تلقائي، بشرط أن يشير DNS الدومين
+# إلى هذا السيرفر وأن يكون المنفذان 80/443 مفتوحين.
+# API_DOMAIN=:80 => HTTP محلي للتجربة فقط، بلا شهادة.
+{
+	email {$ACME_EMAIL:admin@almashreq.edu.iq}
+}
+
+{$API_DOMAIN} {
+	encode gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	# حد حجم جسم الطلب: ملفات المحاضرات حتى MAX_DOCUMENT_MB (15 افتراضياً)
+	request_body {
+		max_size 25MB
+	}
+
+	reverse_proxy api:8000
+}
